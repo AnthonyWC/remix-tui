@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Launch the remix TUI, creating its venv on first run.
+# Usage: remix-tui [directory | song file]
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+venv="$here/.venv"
+if [[ ! -x "$venv/bin/python" ]]; then
+    echo "Setting up $venv (one time)..." >&2
+    # Python 3.12: librosa (numba) doesn't support the newest Pythons yet
+    uv venv -q --python 3.12 "$venv"
+    uv pip install -q --python "$venv/bin/python" -r "$here/requirements.txt"
+fi
+exec "$venv/bin/python" "$here/remix_tui.py" "$@"
