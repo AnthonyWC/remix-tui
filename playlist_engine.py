@@ -10,8 +10,9 @@ Transitions:
 
 * Blend (default, tempos within ±6%): song A leaves through a stretch with no
   singing (so the vocals hand off, never overlap); song B's intro comes in
-  stretched to A's tempo, beat-matched for 4-16 bars, with a bass swap at the
-  midpoint. B then carries on at its own tempo.
+  stretched to A's tempo, beat-matched for 4-16 bars (auto tries 8, then 4,
+  then 16), with a bass swap at the midpoint. A fades out across the whole
+  blend. B then carries on at its own tempo.
 * Echo out (tempos too far apart): A's last bar echoes away on the beat into
   reverb while B starts clean.
 
@@ -285,7 +286,7 @@ def plan_transition(a: Info, b: Info, opts: Options, b_key: tuple[int, str] | No
         return _plan_echo(a, b, semis, key_ok)
 
     fixed = None if opts.blend_bars in ("", "auto") else int(opts.blend_bars)
-    lengths = [fixed] if fixed else [16, 8, 4]
+    lengths = [fixed] if fixed else [8, 4, 16]  # short blends first
     beat = a.bar / 4
     has_vocal = a.an.get("vocal") is not None
     best = None
@@ -484,11 +485,17 @@ def _split_bass(x: np.ndarray, fc: float = 180.0) -> tuple[np.ndarray, np.ndarra
 
 
 def _blend(a: np.ndarray, b: np.ndarray, beat_s: float) -> np.ndarray:
-    """Beat-matched crossfade with a bass swap at the midpoint."""
+    """Beat-matched crossfade with a bass swap at the midpoint.
+
+    A fades out across the whole blend, gently at first and faster after the
+    swap (about -1 dB a quarter in, -4.5 dB at the middle, -12 dB three
+    quarters in), so the two songs are never both at full volume. B rises to
+    full by the midpoint and takes over.
+    """
     L = min(len(a), len(b))
     a, b = a[:L], b[:L]
     t = np.linspace(0, 1, L, dtype=np.float32)
-    ga = np.where(t < 0.5, 1.0, np.cos((t - 0.5) * np.pi)).astype(np.float32)[:, None]
+    ga = (np.clip(np.cos(t * np.pi / 2), 0, 1) ** 1.5).astype(np.float32)[:, None]
     gb = np.where(t < 0.5, np.sin(t * np.pi), 1.0).astype(np.float32)[:, None]
     ramp = max(beat_s / (L / SR), 1e-3)  # bass swap over one beat at the midpoint
     swap = np.clip((t - 0.5) / ramp + 0.5, 0, 1)[:, None].astype(np.float32)

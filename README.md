@@ -157,8 +157,10 @@ Transition panel explains the highlighted song's hand-off to the next one.
 **Transitions** are chosen per pair:
 - *Blend* (default): when tempos are within Tempo match (±6%, or half/double
   time), A's last vocal-free stretch is beat-matched with B's intro (B's intro
-  is stretched to A's tempo, then B plays at its own), with an equal-power
-  crossfade and the bass swapped halfway so the two basslines never stack. The
+  is stretched to A's tempo, then B plays at its own). A fades out across the
+  whole blend (gently, then faster after the bass swap) while B rises to full
+  by the middle, and the bass is swapped halfway so the two basslines never
+  stack. The
   blend starts where A has stopped singing (vocal hand-off); `⚠vox` means A
   never stops near its end, so its vocal overlaps.
 - *Echo out*: when tempos are too far apart to blend, A's last beat echoes
@@ -186,8 +188,9 @@ Spreading repeats always wins over your order. Move songs by hand afterwards
 if you like; `u` restores the order from before.
 
 **Options**: one theme and speed for the whole mix (themed songs are cached,
-so re-rendering after reordering is fast), Blend bars (`auto` = 16, 8 or 4,
-the longest that fits A's vocal-free ending), Tempo match, Keys, Format,
+so re-rendering after reordering is fast), Blend bars (`auto` tries 8, then 4,
+then 16 bars, the first that fits A's vocal-free ending; 4 is about 14 s at
+70 BPM, 8 about 27 s, 16 about 55 s), Tempo match, Keys, Format,
 Quality and Overwrite.
 
 ## Cache
