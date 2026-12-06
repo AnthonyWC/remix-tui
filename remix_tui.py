@@ -866,8 +866,58 @@ class RemixApp(App):
         self.call_from_thread(self._finished, ok, fail, skip, played)
 
 
+HELP = """\
+Remix tab (F1): pick songs, a length, a loop and any number of themes, then
+preview (p) or render (r). Outputs go to a Remixes/ folder next to each song.
+
+Playlist tab (F2): blend the folder's songs into one continuous DJ-style mix
+(beat-matched blends, echo outs, optional key fix). Tick songs with space,
+set repeats in the × column, auto-order with o, preview a transition with p,
+render with r. Outputs go to <folder>/Playlist/: <name>.mp3 (with chapters),
+<name>.txt (tracklist) and <name>.json (reopen with l, or pass it here).
+
+keys (both tabs):
+  F1 / F2      switch tab               p   preview, then play it
+  r            render                   s   stop playback
+  esc          cancel the running job   q   quit
+keys (Remix):
+  space        mark / unmark a song     a   mark every song in the folder
+  x            clear marks              y   copy the log
+  ↑/↓ →/←      move in the theme table (tick box ↔ speed)
+keys (Playlist):
+  space        add / remove a song      →   its × (repeat) column, 1–9
+  ctrl+↑/↓     move a playlist row      d   remove a row
+  o / u        auto-order / undo        l   open a saved playlist
+  ctrl+s       save                     n   new playlist
+
+examples:
+  remix-tui                                   the current folder
+  remix-tui ~/Music/Slow                      another folder
+  remix-tui "song.mp3"                        that song's folder, song marked
+  remix-tui "Playlist/Late Night.json"        open a saved playlist
+
+environment:
+  REMIX_TUI_CACHE      cache and logs (default ~/.cache/remix-tui)
+  REMIX_DEMUCS_DEVICE  Demucs device (default mps on Apple Silicon, else cpu)
+
+Needs ffmpeg; rubberband and demucs for some themes, loops and blends.
+Command-line rendering without the TUI: remix_engine.py --help.
+See README.md for details.
+"""
+
+
 def main() -> None:
-    start = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path.cwd()
+    import argparse
+    ap = argparse.ArgumentParser(
+        prog="remix-tui", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="A terminal UI for remixing slow R&B songs and blending them "
+                    "into playlists.",
+        epilog=HELP)
+    ap.add_argument("path", nargs="?", default=".",
+                    help="a folder of songs (default: the current folder), a song file, "
+                         "or a saved playlist (Playlist/<name>.json)")
+    args = ap.parse_args()
+    start = Path(args.path).expanduser()
     if not start.exists():
         sys.exit(f"Not found: {start}")
     RemixApp(start).run()

@@ -13,6 +13,7 @@ All the audio work lives in `remix_engine.py`, which also runs on its own:
 
     ./remix-tui [directory | song file]     # creates .venv (Python 3.12) on first run
     ./remix-tui "Playlist/Late Night.json"   # open a saved playlist (its folder, Playlist tab)
+    ./remix-tui --help                       # usage, keys and examples
 
 Outputs go into a `Remixes/` folder next to each song
 Existing files are skipped unless Overwrite is on.
